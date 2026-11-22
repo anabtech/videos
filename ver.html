@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Execução dos exercícios · AnabTech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{--paper:#f2f3ef;--card:#fff;--ink:#0b0c0e;--ink2:#5d626a;--rule:#dfe2da;--accent:#c8ff3d;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+header{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px))}
+.mk{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:20px}.mk b{color:var(--accent);font-weight:500}
+header h1{font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px;line-height:1.1;margin:14px 0 4px;letter-spacing:-.02em}
+header p{margin:0;color:#b5b9c0;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) max(16px,env(safe-area-inset-left,0px))}
+h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:19px;margin:24px 0 10px;letter-spacing:-.01em}
+.ex{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:8px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}
+.ex img{width:96px;height:96px;object-fit:cover;object-position:50% 24%;border-radius:10px;background:#1b1d20;display:block}
+.ex b{display:block;font-size:15px;line-height:1.3}.ex span{display:block;font-size:13px;color:var(--ink2);margin-top:3px}
+.ex.on{border-color:var(--ink)}
+.pl{background:#000;border-radius:14px;overflow:hidden;margin:-2px 0 10px}
+.pl video{display:block;width:100%;max-height:78vh;aspect-ratio:9/16;background:#000}
+.vazio{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px;margin-top:20px;color:var(--ink2)}
+footer{color:var(--ink2);font-size:12.5px;text-align:center;margin-top:26px}
+:focus-visible{outline:3px solid #1668a8;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="mk">anab<b>tech</b></div><h1 id="tt">Execução dos exercícios</h1><p>Toque em um exercício para ver o vídeo.</p></header>
+<main id="m"></main>
+<script>
+/* Endereço: ver.html#Nome do grupo~Nome do exercício=arquivo,Nome=arquivo|Outro grupo~... (sem dados pessoais) */
+(function () {
+  var M = document.getElementById('m'), aberto = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var h = '';
+  try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = location.hash.slice(1); }
+  var grupos = h.split('|').map(function (g) {
+    var p = g.split('~'), nome = p.length > 1 ? p[0] : '', lista = (p.length > 1 ? p[1] : p[0]) || '';
+    return { nome: nome, ex: lista.split(',').map(function (x) { var q = x.split('='); var f = (q[1] || q[0] || '').trim(); return { n: q.length > 1 ? q[0] : f.replace(/-/g, ' '), f: f }; }).filter(function (x) { return /^[a-z0-9-]{2,80}$/.test(x.f); }) };
+  }).filter(function (g) { return g.ex.length; });
+  if (!grupos.length) { M.innerHTML = '<div class="vazio">Este link não tem exercícios. Peça o link de novo para o seu treinador.</div>'; return; }
+  M.innerHTML = grupos.map(function (g) {
+    return (g.nome ? '<h2>' + esc(g.nome) + '</h2>' : '') + g.ex.map(function (x) {
+      return '<button class="ex" type="button" data-f="' + x.f + '"><img src="' + x.f + '.jpg" alt="" loading="lazy"><span><b>' + esc(x.n) + '</b><span>Ver a execução</span></span></button>';
+    }).join('');
+  }).join('') + '<footer>Vídeos de execução AnabTech</footer>';
+  M.addEventListener('click', function (e) {
+    var b = e.target.closest('.ex'); if (!b) return;
+    if (aberto) { var v0 = aberto.querySelector('video'); if (v0) v0.pause(); aberto.remove(); document.querySelectorAll('.ex.on').forEach(function (x) { x.classList.remove('on'); }); if (aberto.dataset.f === b.dataset.f) { aberto = null; return; } }
+    var d = document.createElement('div'); d.className = 'pl'; d.dataset.f = b.dataset.f;
+    d.innerHTML = '<video controls playsinline autoplay muted loop preload="auto" poster="' + b.dataset.f + '.jpg" src="' + b.dataset.f + '.mp4"></video>';
+    b.after(d); b.classList.add('on'); aberto = d;
+    var v = d.querySelector('video'); var p = v.play(); if (p && p.catch) p.catch(function () {});
+    setTimeout(function () { b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+  });
+})();
+</script>
+</body>
+</html>
